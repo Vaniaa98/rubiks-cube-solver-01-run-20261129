@@ -1,21 +1,4 @@
-// min2phase (c) Chen Shuang, MIT. C port: full strategy in WASM solve().
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-const IN = process.env.MAKEFUN_INPUT_DIR || "/input";
-const OUT = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const bytes = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "solver.wasm"));
-const wasm = new WebAssembly.Instance(new WebAssembly.Module(bytes), {}).exports;
-const mem = () => new Uint8Array(wasm.memory.buffer);
-for (let i = 1; i <= 10; i++) {
-  const id = "i" + String(i).padStart(3, "0");
-  const facelet = readFileSync(join(IN, id, "cube.txt"), "utf8").trim();
-  const fb = Buffer.from(facelet, "utf8");
-  const ip = wasm.wasm_alloc(fb.length);
-  mem().set(fb, ip);
-  const op = wasm.wasm_alloc(1024);
-  const n = wasm.solve(ip, fb.length, op);
-  const sol = Buffer.from(mem().subarray(op, op + n)).toString("utf8");
-  mkdirSync(join(OUT, id), { recursive: true });
-  writeFileSync(join(OUT, id, "solution.txt"), sol + "\n");
-}
+import{readFileSync as a,writeFileSync as b,mkdirSync as c}from"node:fs";
+import{brotliDecompressSync as z}from"node:zlib";
+const I=process.env.MAKEFUN_INPUT_DIR||"/input",O=process.env.MAKEFUN_OUTPUT_DIR||"/output",w=new WebAssembly.Instance(new WebAssembly.Module(z(a(new URL("solver.wasm",import.meta.url)))),{}).exports,m=new Uint8Array(w.memory.buffer),B=Buffer.from;
+for(let i=1;i<=10;i++){let s="i"+("00"+i).slice(-3),f=a(I+"/"+s+"/cube.txt","utf8").trim(),g=B(f),p=w.wasm_alloc(g.length),o=w.wasm_alloc(1024);m.set(g,p);let n=w.solve(p,g.length,o);c(O+"/"+s,{recursive:!0});b(O+"/"+s+"/solution.txt",B(m.subarray(o,o+n))+"\n")}
